@@ -2702,6 +2702,17 @@ fn usage_slots(texts: [&str; 3]) -> Vec<usize> {
         .collect()
 }
 
+/// The row whose figure sits in the middle of the collapsed rings: always the
+/// weekly window, never the five-hour one or the Fable quota, so the figure
+/// never changes meaning as the windows change state. Three rings leave no
+/// room for it.
+fn headline_row(slots: &[usize]) -> Option<usize> {
+    if slots.len() > 2 {
+        return None;
+    }
+    slots.iter().position(|&slot| slot == 1)
+}
+
 /// Where each usage window's percentage sits in the animated figures.
 const SHOWN_SLOT: [usize; 3] = [0, 1, 6];
 
@@ -3058,17 +3069,7 @@ fn compose_docked(
             }
         })
         .collect();
-    // The figure in the middle of the collapsed rings: the window in the most
-    // trouble, else the outermost. Three rings leave no room for it.
-    let headline = (n <= 2 && n > 0).then(|| {
-        let mut best = 0;
-        for (i, r) in rows.iter().enumerate() {
-            if r.severity > rows[best].severity {
-                best = i;
-            }
-        }
-        best
-    });
+    let headline = headline_row(&slots);
     let figure_ink = |r: &UsageRow| {
         let base = if r.warned { r.state } else { p.ink };
         let base = blend(base, p.flash, live.flash * 0.5);
@@ -4592,6 +4593,19 @@ mod usage_ring_colour_tests {
 
     fn red() -> u32 {
         hot_led().mid.to_colorref()
+    }
+
+    #[test]
+    fn the_collapsed_figure_is_always_the_weekly_window() {
+        let weekly_and_fable = ["n/a", "3d 4h", "5d 2h"];
+        // Weekly on the outer ring, Fable inside it: the weekly row, even
+        // when the Fable quota is the one running ahead of pace.
+        assert_eq!(headline_row(&usage_slots(weekly_and_fable)), Some(0));
+        // Five-hour window outside: still the weekly row, not the outer one.
+        assert_eq!(headline_row(&usage_slots(BOTH_WINDOWS)), Some(1));
+        assert_eq!(headline_row(&usage_slots(WEEKLY_ONLY)), Some(0));
+        // Three rings leave no room for a figure.
+        assert_eq!(headline_row(&usage_slots(WITH_FABLE)), None);
     }
 
     #[test]

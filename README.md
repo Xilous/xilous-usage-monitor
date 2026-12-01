@@ -27,9 +27,9 @@ bar, one row per ring:
   own colour so the two rings never read as one. Both warm toward the warning
   colours as headroom runs out.
 
-With two usage rings or fewer, the collapsed rings carry the most pressing
-usage percentage in their centre: the window furthest ahead of its pace, else
-the outermost. It moves out to its row as the widget expands. Each row's label
+With two usage rings or fewer, the collapsed rings carry the 7d usage
+percentage in their centre, whichever window is furthest ahead of its pace. It
+moves out to its row as the widget expands. Each row's label
 is drawn in its window's colour, so the rows double as the key.
 
 The widget shows Claude Code only. Codex and Antigravity are no longer shown or
