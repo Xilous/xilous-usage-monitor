@@ -5469,25 +5469,6 @@ fn show_context_menu(hwnd: HWND) {
             PCWSTR::from_raw(reset_pos_str.as_ptr()),
         );
 
-        let _ = AppendMenuW(settings_menu, MF_SEPARATOR, 0, PCWSTR::null());
-
-        let version_label = version_action_label(strings, install_channel, &update_status);
-        let version_str = native_interop::wide_str(&version_label);
-        let version_flags = if matches!(
-            update_status,
-            UpdateStatus::Checking | UpdateStatus::Applying
-        ) {
-            MF_GRAYED
-        } else {
-            MENU_ITEM_FLAGS(0)
-        };
-        let _ = AppendMenuW(
-            settings_menu,
-            version_flags,
-            IDM_VERSION_ACTION as usize,
-            PCWSTR::from_raw(version_str.as_ptr()),
-        );
-
         let settings_label = native_interop::wide_str(strings.settings);
         let _ = AppendMenuW(
             menu,
@@ -5510,6 +5491,25 @@ fn show_context_menu(hwnd: HWND) {
         );
 
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
+
+        // Checking for updates sits at the root, beside Exit, rather than a
+        // click deep in Settings.
+        let version_label = version_action_label(strings, install_channel, &update_status);
+        let version_str = native_interop::wide_str(&version_label);
+        let version_flags = if matches!(
+            update_status,
+            UpdateStatus::Checking | UpdateStatus::Applying
+        ) {
+            MF_GRAYED
+        } else {
+            MENU_ITEM_FLAGS(0)
+        };
+        let _ = AppendMenuW(
+            menu,
+            version_flags,
+            IDM_VERSION_ACTION as usize,
+            PCWSTR::from_raw(version_str.as_ptr()),
+        );
 
         let exit_str = native_interop::wide_str(strings.exit);
         let _ = AppendMenuW(

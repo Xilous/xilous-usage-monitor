@@ -122,8 +122,9 @@ display, a third of the way down. Removed monitors or a changed display layout
 move it to the nearest edge.
 
 Right-click the widget or its tray icon for appearance, refresh, update
-frequency, settings, visibility, and **Reset Position** (returns it to the
-right edge). The menu always opens above the widget. Old taskbar/click-through
+frequency, settings (start with Windows, and **Reset Position**, which returns
+it to the right edge), visibility, and checking for updates, which sits beside
+Exit rather than inside Settings. The menu always opens above the widget. Old taskbar/click-through
 settings migrate to interactive floating mode.
 
 ## Build and verify
